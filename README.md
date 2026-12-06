@@ -12,7 +12,9 @@ Um loop de 1 a 8 compassos com cinco pistas (bateria, baixo, teclas, melodia e c
 
 ## Código
 
-- `public/index.html`: o jogo (HTML/CSS/JS puro, organizado em módulos: áudio, sequenciador, arquivos, interface, editor, rede, lobby, modos de jogo).
+- `public/index.html`: interface do jogo.
+- `public/style.css`: estilos da interface.
+- `public/js/script.js`: áudio, sequenciador, arquivos, editor, rede, lobby e modos de jogo.
 - `public/vendor/gsap.min.js`: GSAP 3.12.5 (animações da intro). Os ícones são do Lucide, embutidos no HTML.
 - `src/worker.js`: servidor multiplayer (Cloudflare Worker + Durable Objects): uma sala por Durable Object via WebSocket e um lobby com as salas públicas. O servidor controla o relógio, sorteia a ordem e só envia a melodia para quem está na vez.
 
