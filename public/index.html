@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Musicalia</title>
+<meta name="description" content="Faça um loop de 2 compassos sozinho ou com até 5 pessoas online. Bateria, baixo, teclas, melodia e cordas.">
+<meta name="theme-color" content="#0e0f11">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Schibsted+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<script src="vendor/gsap.min.js" defer></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ============ Início ============ -->
+<main class="home" id="home">
+  <header class="hbar">
+    <span class="logo" aria-label="Musicalia"><i aria-hidden="true"><b style="height:9px;background:var(--c0)"></b><b style="height:16px;background:var(--c1)"></b><b style="height:12px;background:var(--c2)"></b><b style="height:18px;background:var(--c3)"></b><b style="height:7px;background:var(--c4)"></b></i>musicalia</span>
+    <span class="sp"></span>
+    <button class="icon-btn" id="setBtn" aria-label="Configurações" data-icon="settings"></button>
+  </header>
+
+  <section class="hero">
+    <h1>Um loop de dois compassos, cinco pistas.</h1>
+    <p>Escreva notas num piano roll. Sozinho com a CPU, ou com até cinco pessoas numa sala online.</p>
+  </section>
+
+  <section class="block">
+    <h2>Seu instrumento</h2>
+    <div class="insts" id="insts"></div>
+  </section>
+
+  <section class="modes">
+    <article class="card">
+      <p class="kicker">Sozinho</p>
+      <h3>Estúdio</h3>
+      <p>A CPU toca as outras pistas e você edita qualquer uma. Salve a música ou baixe em WAV.</p>
+      <span class="grow"></span>
+      <div class="row">
+        <button class="btn primary" id="goSolo">Abrir estúdio</button>
+        <button class="btn ghost" id="goSaves"><span data-icon="open"></span>Músicas salvas</button>
+      </div>
+    </article>
+    <article class="card">
+      <p class="kicker">Multiplayer</p>
+      <h3>Criar sala</h3>
+      <div class="formgrid">
+        <label class="setrow full"><span>Modo de jogo</span>
+          <select class="field" id="rmode">
+            <option value="jam">Jam livre</option>
+            <option value="attack">Time Attack</option>
+            <option value="phone">Telefone sem fio</option>
+          </select></label>
+        <p class="muted full" id="modeDesc"></p>
+        <label class="setrow full" id="permWrap"><span>Quem mexe em quê</span>
+          <select class="field" id="rperm">
+            <option value="own">Cada um no seu instrumento</option>
+            <option value="ask">Pedir permissão para mexer na pista dos outros</option>
+            <option value="free">Livre: todo mundo mexe em tudo</option>
+          </select></label>
+        <input class="field" id="rname" maxlength="24" placeholder="Nome da sala" aria-label="Nome da sala">
+        <select class="field" id="rdur" aria-label="Tempo"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="rpub" checked><span>Aparecer no lobby público</span></label>
+      <div class="row">
+        <button class="btn primary" id="mkRoom">Criar sala</button>
+        <span class="mp-who">como <b id="whoName">Jogador</b> · <button class="linkbtn" id="whoEdit">mudar</button></span>
+      </div>
+    </article>
+  </section>
+
+  <section class="block">
+    <div class="block-h"><h2>Lobby público</h2><span class="sp"></span><button class="btn ghost sm" id="refreshRooms"><span data-icon="refresh"></span>Atualizar</button></div>
+    <ul class="rooms" id="rooms"></ul>
+    <p class="muted" id="roomsMsg" hidden></p>
+    <div class="join">
+      <input class="field code" id="code" maxlength="4" placeholder="ABCD" aria-label="Código da sala" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="joinRoom">Entrar com código</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Estúdio ============ -->
+<div class="studio" id="studio" hidden>
+  <header class="sbar">
+    <button class="icon-btn" id="backBtn" aria-label="Voltar ao início" data-icon="back"></button>
+    <div class="where"><b id="whereT">Estúdio</b><small id="whereS"></small></div>
+    <div class="transport">
+      <button class="play" id="playBtn" aria-label="Tocar"></button>
+      <div class="bpm">
+        <button id="bpmDown" aria-label="Diminuir BPM" data-icon="minus"></button>
+        <output id="bpmOut" class="mono">80</output><span>BPM</span>
+        <button id="bpmUp" aria-label="Aumentar BPM" data-icon="plus"></button>
+      </div>
+      <input type="range" id="bpm" min="60" max="140" value="80" aria-label="BPM">
+      <span class="pos" id="pos">1.1</span>
+      <div class="barsw" id="barsWrap">
+        <select class="field" id="bars" aria-label="Tamanho do loop">
+          <option value="1">1 compasso</option><option value="2">2 compassos</option><option value="4">4 compassos</option><option value="8">8 compassos</option>
+        </select>
+        <button class="btn ghost" id="dupBtn"><span data-icon="copy"></span><span class="lbl">Duplicar</span></button>
+      </div>
+    </div>
+    <div class="files"><button class="btn ghost" id="fileBtn"><span data-icon="save"></span><span class="lbl">Arquivo</span></button></div>
+  </header>
+  <div class="tabar" id="taBar" hidden>
+    <span class="ta-clock" id="taClock">0:00</span>
+    <div class="ta-track"><i id="taFill"></i></div>
+    <span class="ta-label" id="taLabel">restante</span>
+  </div>
+  <div class="desk">
+    <aside class="tracks" id="tracks" aria-label="Pistas"></aside>
+    <section class="editor" id="editor">
+      <div class="phone" id="phoneBar" hidden></div>
+      <div class="phone" id="reqBar" hidden></div>
+      <div class="ed-head">
+        <span class="ed-ic" id="edIc"></span>
+        <div class="ed-t"><h2 id="edTitle"></h2><p id="edSub"></p></div>
+        <label class="snd" id="sndWrap"><span class="kicker">Som</span><select class="field" id="snd"></select></label>
+      </div>
+      <div class="toolbar" id="toolbar">
+        <div class="seg" id="tools" role="group" aria-label="Ferramenta"></div>
+        <select class="field" id="opt" style="width:auto;min-height:38px" aria-label="Opções da ferramenta"></select>
+        <span class="sp"></span>
+        <button class="btn ghost sm" id="clearBtn"><span data-icon="trash"></span>Limpar</button>
+      </div>
+      <div class="roll" id="roll">
+        <div class="keys" id="keys"></div>
+        <div class="scroll" id="scroll"><div class="inner"><div class="ruler" id="ruler"></div><div class="lane" id="lane"></div></div></div>
+      </div>
+      <p class="hint" id="edHint"></p>
+    </section>
+  </div>
+</div>
+
+<!-- ============ Sala de espera (Time Attack / Telefone) ============ -->
+<div class="overlay" id="wait" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="waitT">
+    <p class="kicker" id="waitK">Time Attack</p>
+    <h2 id="waitT">Sala de espera</h2>
+    <p class="muted" id="waitD"></p>
+    <div class="codebox"><b id="waitCode">ABCD</b><button class="btn sm" id="copyLink"><span data-icon="copy"></span>Copiar link</button></div>
+    <ul class="plist" id="waitList"></ul>
+    <div class="row" id="hostRow">
+      <select class="field" id="waitDur" style="width:auto" aria-label="Tempo"></select>
+      <span class="sp"></span>
+      <button class="btn primary" id="startBtn"><span data-icon="zap"></span>Começar</button>
+    </div>
+    <p class="muted" id="guestMsg" hidden></p>
+    <button class="btn ghost" id="waitLeave"><span data-icon="back"></span>Sair da sala</button>
+  </div>
+</div>
+
+<!-- ============ Intro ============ -->
+<div class="intro" id="intro" hidden aria-live="polite"></div>
+
+<!-- ============ Resultado ============ -->
+<div class="overlay" id="result" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="resT">
+    <p class="kicker" id="resK">Fim de jogo</p>
+    <h2 id="resT">Tempo!</h2>
+    <p class="muted" id="resD"></p>
+    <ul class="chain" id="resList"></ul>
+    <div class="row">
+      <button class="btn primary" id="resPlay"><span data-icon="play"></span>Ouvir</button>
+      <button class="btn" id="resSave"><span data-icon="save"></span>Salvar</button>
+      <span class="sp"></span>
+      <button class="btn" id="resAgain"><span data-icon="repeat"></span>Nova rodada</button>
+    </div>
+    <button class="btn ghost" id="resLeave"><span data-icon="back"></span>Sair da sala</button>
+  </div>
+</div>
+
+<!-- ============ Arquivo ============ -->
+<dialog class="saves" id="files">
+  <div class="sheet">
+    <div class="row"><h2 style="flex:1">Arquivo</h2><button class="icon-btn" id="filesX" aria-label="Fechar" data-icon="x"></button></div>
+    <div class="row" id="saveRow">
+      <input class="field" id="saveName" maxlength="32" placeholder="Nome da música" style="flex:1;min-width:160px" aria-label="Nome da música">
+      <button class="btn primary" id="saveDo"><span data-icon="save"></span>Salvar</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="wavDo"><span data-icon="file"></span>Baixar WAV</button>
+      <button class="btn ghost" id="jsonOut"><span data-icon="download"></span>Exportar arquivo</button>
+      <button class="btn ghost" id="jsonIn"><span data-icon="upload"></span>Importar</button>
+      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="kicker">Músicas salvas neste aparelho</p>
+    <ul class="slist" id="slist"></ul>
+    <p class="muted" id="slistMsg" hidden>Nenhuma música salva ainda.</p>
+  </div>
+</dialog>
+
+<!-- ============ Configurações ============ -->
+<dialog class="saves" id="settings">
+  <div class="sheet">
+    <div class="row"><h2 style="flex:1">Configurações</h2><button class="icon-btn" id="setX" aria-label="Fechar" data-icon="x"></button></div>
+    <label class="setrow"><span>Seu nome</span><input class="field" id="nick" maxlength="16" placeholder="Jogador" autocomplete="nickname"></label>
+    <label class="setrow"><span>Volume <output id="volOut" class="mono muted">85%</output></span><input type="range" id="vol" min="0" max="100" value="85"></label>
+    <label class="check"><input type="checkbox" id="optIntro" checked><span>Intro animada antes das partidas</span></label>
+    <label class="check"><input type="checkbox" id="optFollow" checked><span>Rolar a grade junto com a música</span></label>
+    <button class="btn primary" id="setOk">Pronto</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="js/script.js"></script>
+</body>
+</html>
